@@ -2,6 +2,11 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import "./App.css";
 
+// Dynamic base URL for local development and cloud deployment
+const API = axios.create({
+  baseURL: "https://ticket-helpdesk-backend.onrender.com/api",
+});
+
 export default function App() {
   const [view, setView] = useState("landing");
   const [tickets, setTickets] = useState([]);
@@ -24,7 +29,7 @@ export default function App() {
 
   const fetchTickets = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/tickets");
+      const res = await API.get("/tickets");
       setTickets(res.data);
     } catch (err) {
       console.error(err);
@@ -43,7 +48,7 @@ export default function App() {
     try {
       if (type === "signup") {
         if (!authData.name) return alert("Name is required for signup!");
-        await axios.post("http://localhost:5000/api/register", {
+        await API.post("/register", {
           name: authData.name,
           email: authData.email,
           password: authData.password,
@@ -51,7 +56,7 @@ export default function App() {
         alert("Registration Successful! Please login.");
         setView("custLogin");
       } else {
-        const res = await axios.post("http://localhost:5000/api/login", {
+        const res = await API.post("/login", {
           email: authData.email,
           password: authData.password,
         });
@@ -85,7 +90,7 @@ export default function App() {
       return alert("Fill all ticket details!");
 
     try {
-      await axios.post("http://localhost:5000/api/tickets", {
+      await API.post("/tickets", {
         name: currentUser?.name || "Customer",
         email: currentUser?.email || "customer@test.com",
         phone: authData.phone || "9876543210",
@@ -105,7 +110,7 @@ export default function App() {
   const handleStatusUpdate = async (id, currentStatus) => {
     const newStatus = currentStatus === "Resolved" ? "Open" : "Resolved";
     try {
-      await axios.put(`http://localhost:5000/api/tickets/${id}`, {
+      await API.put(`/tickets/${id}`, {
         status: newStatus,
       });
       fetchTickets();
